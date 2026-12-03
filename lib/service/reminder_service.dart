@@ -14,7 +14,7 @@ class ReminderService {
 
     bool alreadyWrote = false;
     for (Note note in notebook.notes) {
-      if (note.countsForStreak && _isSameDay(note.createAt, now)) {
+      if (note.countsForStreak && _isSameDay(note.createdAt, now)) {
         alreadyWrote = true;
       }
     }

@@ -1,5 +1,3 @@
-// import 'dart:async';
-
 import 'package:uuid/uuid.dart';
 
 var uuid = Uuid();
@@ -10,6 +8,6 @@ class Reminder {
   final int minute;
   bool isOn;
 
-  Reminder({required this.hour, required this.minute, this.isOn = true})
+  Reminder({this.hour = 20, this.minute = 0, this.isOn = true})
     : id = uuid.v1();
 }

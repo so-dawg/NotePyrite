@@ -7,10 +7,20 @@ class NoteBook {
   final WritingStreak streak = WritingStreak();
   final Reminder reminder;
 
-  NoteBook({required this.reminder});
+  NoteBook({Reminder? reminder}) : reminder = reminder ?? Reminder();
 
   void add(Note note) {
     notes.add(note);
+  }
+
+  bool update(Note updated) {
+    for (int i = 0; i < notes.length; i++) {
+      if (notes[i].id == updated.id) {
+        notes[i] = updated;
+        return true;
+      }
+    }
+    return false;
   }
 
   void remove(String id) {

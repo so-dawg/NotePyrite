@@ -4,7 +4,7 @@ import 'package:notepyrite/models/writing_streak.dart';
 class StreakCalculator {
   bool hasCountedOn(List<Note> notes, DateTime day) {
     for (Note note in notes) {
-      if (note.countsForStreak && _isSameDay(note.createAt, day)) {
+      if (note.countsForStreak && _isSameDay(note.createdAt, day)) {
         return true;
       }
     }

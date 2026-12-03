@@ -1,7 +1,6 @@
 import 'package:uuid/uuid.dart';
 
 var uuid = Uuid();
-var now = DateTime.now();
 
 class Note {
   final String id;
@@ -9,9 +8,13 @@ class Note {
   final String text;
   final DateTime createdAt;
 
-  Note({required this.title, required this.text, DateTime? createdAt})
-    : id = uuid.v1(),
-      createdAt = createdAt ?? now;
+  Note({
+    required this.title,
+    required this.text,
+    DateTime? createdAt,
+    String? id,
+  }) : id = id ?? uuid.v1(),
+       createdAt = createdAt ?? DateTime.now();
 
   int get wordCount {
     String clean = text.trim();
