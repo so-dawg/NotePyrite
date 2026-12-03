@@ -1,6 +1,6 @@
 import 'package:uuid/uuid.dart';
 
-var uuid = Uuid();
+const uuid = Uuid();
 
 class Note {
   final String id;
@@ -17,10 +17,9 @@ class Note {
        createdAt = createdAt ?? DateTime.now();
 
   int get wordCount {
-    String clean = text.trim();
+    final clean = text.trim();
     if (clean.isEmpty) return 0;
-    List<String> words = clean.split(' ');
-    return words.length;
+    return clean.split(RegExp(r'\s+')).length;
   }
 
   bool get countsForStreak => wordCount >= 5;

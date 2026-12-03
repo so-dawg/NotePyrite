@@ -7,6 +7,10 @@ class ReminderService {
   ReminderService(this.notebook);
 
   bool shouldShowReminder(DateTime now) {
+    if (!notebook.reminder.isOn) {
+      return false;
+    }
+
     int nowMinutes = now.hour * 60 + now.minute;
     int reminderMinutes =
         notebook.reminder.hour * 60 + notebook.reminder.minute;
@@ -23,6 +27,9 @@ class ReminderService {
   }
 
   String reminderMessage() {
+    if (notebook.streak.cur > 0) {
+      return 'Keep your ${notebook.streak.cur}-day streak! Write a note today.';
+    }
     return 'Time for a little writing. Capture a thought before the day ends.';
   }
 
