@@ -36,6 +36,23 @@ class NoteService {
     noteBook.update(updated);
   }
 
+  bool deleteNote(String id) {
+    final before = noteBook.notes.length;
+    noteBook.remove(id);
+    return noteBook.notes.length < before;
+  }
+
+  List<Note> searchNotes(String query) {
+    final clean = query.trim();
+    if (clean.isEmpty) return List<Note>.from(noteBook.notes);
+
+    final lower = clean.toLowerCase();
+    return noteBook.notes.where((note) {
+      return note.title.toLowerCase().contains(lower) ||
+          note.text.toLowerCase().contains(lower);
+    }).toList();
+  }
+
   void _validate(String title, String text) {
     if (title.trim().isEmpty && text.trim().isEmpty) {
       throw NoteException('Please write something.');

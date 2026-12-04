@@ -16,12 +16,15 @@ class StreakCalculator {
   }
 
   void update(WritingStreak streak, List<Note> notes, DateTime today) {
-    int count = 0;
     DateTime day = today;
+    if (!hasCountedOn(notes, day)) {
+      day = day.subtract(const Duration(days: 1));
+    }
 
+    int count = 0;
     while (hasCountedOn(notes, day)) {
       count++;
-      day = day.subtract(Duration(days: 1));
+      day = day.subtract(const Duration(days: 1));
     }
 
     streak.cur = count;
