@@ -44,21 +44,24 @@ void main() {
       expect(book.notes, hasLength(1));
     });
 
-    test('editing into another note is rejected but editing itself is allowed', () {
-      final book = NoteBook();
-      final service = NoteService(book);
+    test(
+      'editing into another note is rejected but editing itself is allowed',
+      () {
+        final book = NoteBook();
+        final service = NoteService(book);
 
-      service.createNote('Exam', 'one two three');
-      service.createNote('Draft', 'four five six');
-      final editingId = book.notes.last.id;
+        service.createNote('Exam', 'one two three');
+        service.createNote('Draft', 'four five six');
+        final editingId = book.notes.last.id;
 
-      expect(
-        () => service.editNote(editingId, 'Exam', 'one two three'),
-        throwsA(isA<DuplicateNoteException>()),
-      );
+        expect(
+          () => service.editNote(editingId, 'Exam', 'one two three'),
+          throwsA(isA<DuplicateNoteException>()),
+        );
 
-      service.editNote(editingId, 'Draft', 'four five six seven');
-      expect(book.notes.last.text, 'four five six seven');
-    });
+        service.editNote(editingId, 'Draft', 'four five six seven');
+        expect(book.notes.last.text, 'four five six seven');
+      },
+    );
   });
 }

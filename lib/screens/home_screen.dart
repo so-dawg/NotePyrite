@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'package:notepyrite/models/note.dart';
 import 'package:notepyrite/models/note_book.dart';
-import 'package:notepyrite/service/note_service.dart';
-import 'package:notepyrite/service/streak_calculator.dart';
-import 'package:notepyrite/widgets/home/note_card.dart';
-import 'package:notepyrite/widgets/shared/app_button.dart';
-import 'package:notepyrite/widgets/shared/app_text_field.dart';
-import 'package:notepyrite/widgets/shared/delete_note_dialog.dart';
-import 'package:notepyrite/widgets/shared/streak_card.dart';
 import 'package:notepyrite/screens/note_editor_screen.dart';
 import 'package:notepyrite/screens/writing_habit_screen.dart';
+import 'package:notepyrite/service/note_service.dart';
+import 'package:notepyrite/service/reminder_service.dart';
+import 'package:notepyrite/service/streak_calculator.dart';
+import 'package:notepyrite/widgets/home/note_list_section.dart';
+import 'package:notepyrite/widgets/home/note_search_section.dart';
+import 'package:notepyrite/widgets/shared/delete_note_dialog.dart';
+import 'package:notepyrite/widgets/shared/reminder_banner.dart';
+import 'package:notepyrite/widgets/shared/streak_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,15 +23,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final NoteBook _noteBook = NoteBook();
   late final NoteService _noteService;
+  late final ReminderService _reminderService;
   final StreakCalculator _streakCalculator = StreakCalculator();
   final TextEditingController _searchController = TextEditingController();
 
   String _query = '';
+  bool _reminderDismissed = false;
 
   @override
   void initState() {
     super.initState();
     _noteService = NoteService(_noteBook);
+    _reminderService = ReminderService(_noteBook);
     _refreshStreak();
   }
 
@@ -46,30 +50,52 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Note> get _visibleNotes => _noteService.searchNotes(_query);
 
-  Future<void> _openCreate() async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => NoteEditorScreen(noteService: _noteService),
-      ),
-    );
-    if (changed == true) {
-      setState(_refreshStreak);
-    }
+  bool get _showReminder {
+    return !_reminderDismissed &&
+        _reminderService.shouldShowReminder(DateTime.now());
   }
 
-  Future<void> _openEdit(Note note) async {
-    final changed = await Navigator.of(context).push<bool>(
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openEditor({
+    String? noteId,
+    String initialTitle = '',
+    String initialText = '',
+  }) async {
+    final result = await Navigator.of(context).push<NoteEditorResult>(
       MaterialPageRoute(
         builder: (_) => NoteEditorScreen(
           noteService: _noteService,
-          noteId: note.id,
-          initialTitle: note.title,
-          initialText: note.text,
+          noteId: noteId,
+          initialTitle: initialTitle,
+          initialText: initialText,
         ),
       ),
     );
-    if (changed == true) {
-      setState(_refreshStreak);
+
+    if (!mounted || result == null) return;
+
+    if (result.openExisting != null) {
+      final note = result.openExisting!;
+      await _openEditor(
+        noteId: note.id,
+        initialTitle: note.title,
+        initialText: note.text,
+      );
+      return;
+    }
+
+    if (result.saved) {
+      setState(() {
+        _reminderDismissed = false;
+        _refreshStreak();
+      });
+      if (result.shortNote) {
+        _showMessage('Write at least 5 words to count for today.');
+      }
     }
   }
 
@@ -80,7 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (confirmed == true) {
       _noteService.deleteNote(note.id);
-      setState(_refreshStreak);
+      setState(() {
+        _refreshStreak();
+      });
     }
   }
 
@@ -90,7 +118,9 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => WritingHabitScreen(notebook: _noteBook),
       ),
     );
-    setState(_refreshStreak);
+    if (mounted) {
+      setState(_refreshStreak);
+    }
   }
 
   @override
@@ -109,56 +139,48 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openCreate,
+        onPressed: () => _openEditor(),
+        tooltip: 'New note',
         child: const Icon(Icons.add),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            if (_showReminder) ...[
+              ReminderBanner(
+                message: _reminderService.reminderMessage(),
+                onWriteNow: () => _openEditor(),
+                onDismiss: () => setState(() => _reminderDismissed = true),
+              ),
+              const SizedBox(height: 12),
+            ],
             StreakCard(
               currentStreak: _noteBook.streak.cur,
               bestStreak: _noteBook.streak.best,
             ),
             const SizedBox(height: 12),
-            AppTextField(
+            NoteSearchSection(
               controller: _searchController,
-              label: 'Search',
-              hint: 'Search notes by title or text',
+              query: _query,
               onChanged: (value) => setState(() => _query = value),
+              onClear: () {
+                _searchController.clear();
+                setState(() => _query = '');
+              },
             ),
             const SizedBox(height: 12),
-            if (_query.isNotEmpty)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: AppButton(
-                  label: 'Clear search',
-                  filled: false,
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                ),
-              ),
-            const SizedBox(height: 12),
             Expanded(
-              child: notes.isEmpty
-                  ? Center(
-                      child: Text(
-                        _query.isEmpty ? 'No notes yet.' : 'No notes found',
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: notes.length,
-                      itemBuilder: (context, index) {
-                        final note = notes[index];
-                        return NoteCard(
-                          note: note,
-                          onEdit: () => _openEdit(note),
-                          onDelete: () => _deleteNote(note),
-                        );
-                      },
-                    ),
+              child: NoteListSection(
+                notes: notes,
+                isSearching: _query.trim().isNotEmpty,
+                onEdit: (note) => _openEditor(
+                  noteId: note.id,
+                  initialTitle: note.title,
+                  initialText: note.text,
+                ),
+                onDelete: _deleteNote,
+              ),
             ),
           ],
         ),

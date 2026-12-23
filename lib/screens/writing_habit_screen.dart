@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:notepyrite/models/note_book.dart';
-import 'package:notepyrite/widgets/shared/app_button.dart';
+import 'package:notepyrite/widgets/habit/reminder_time_tile.dart';
+import 'package:notepyrite/widgets/habit/reminder_toggle_tile.dart';
+import 'package:notepyrite/widgets/shared/section_header.dart';
 import 'package:notepyrite/widgets/shared/streak_card.dart';
 
 class WritingHabitScreen extends StatefulWidget {
@@ -47,27 +49,26 @@ class _WritingHabitScreenState extends State<WritingHabitScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const SectionHeader(
+              title: 'Your streak',
+              subtitle: 'A day counts when you save a note with 5+ words.',
+            ),
+            const SizedBox(height: 12),
             StreakCard(
               currentStreak: widget.notebook.streak.cur,
               bestStreak: widget.notebook.streak.best,
             ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Daily reminder'),
+            const SizedBox(height: 24),
+            const SectionHeader(
+              title: 'Reminder',
+              subtitle: 'Default reminder time is 20:00.',
+            ),
+            const SizedBox(height: 8),
+            ReminderToggleTile(
               value: reminder.isOn,
               onChanged: (value) => setState(() => reminder.isOn = value),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Reminder time'),
-              subtitle: Text(_formatTime()),
-              trailing: AppButton(
-                label: 'Change',
-                onPressed: _pickTime,
-                filled: false,
-              ),
-            ),
+            ReminderTimeTile(timeLabel: _formatTime(), onChange: _pickTime),
           ],
         ),
       ),
