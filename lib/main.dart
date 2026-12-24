@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:notepyrite/screens/home_screen.dart';
+import 'package:notepyrite/screens/notes_screen.dart';
 
 void main() {
   runApp(const NotePyriteApp());
@@ -12,12 +12,15 @@ class NotePyriteApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'NotePyrite',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+        // Purple accent and off-white background used across the app.
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5B4BB7)),
+        scaffoldBackgroundColor: const Color(0xFFFAF9F6),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: const NotesScreen(),
     );
   }
 }

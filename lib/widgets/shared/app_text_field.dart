@@ -6,6 +6,8 @@ class AppTextField extends StatelessWidget {
   final String? hint;
   final int? maxLines;
   final ValueChanged<String>? onChanged;
+  final double fontSize;
+  final EdgeInsetsGeometry? contentPadding;
 
   const AppTextField({
     super.key,
@@ -14,6 +16,8 @@ class AppTextField extends StatelessWidget {
     this.hint,
     this.maxLines = 1,
     this.onChanged,
+    this.fontSize = 16,
+    this.contentPadding,
   });
 
   @override
@@ -22,9 +26,11 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       maxLines: maxLines,
       onChanged: onChanged,
+      style: TextStyle(fontSize: fontSize),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        contentPadding: contentPadding,
         border: const OutlineInputBorder(),
       ),
     );

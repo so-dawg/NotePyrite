@@ -28,13 +28,16 @@ class NoteForm extends StatelessWidget {
           label: 'Title',
           hint: 'Note title',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        // Roomier padding and larger text make the note body easier to type in.
         Expanded(
           child: AppTextField(
             controller: textController,
             label: 'Text',
             hint: 'Write your note...',
             maxLines: null,
+            fontSize: 18,
+            contentPadding: const EdgeInsets.all(16),
           ),
         ),
         const SizedBox(height: 8),
